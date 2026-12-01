@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT ASAS Ganjil 2026/2027 - MI Terpadu Al Ishlah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover:not(.selected) {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+        .option-card.selected {
+            border-color: #059669;
+            background-color: #d1fae5;
+            box-shadow: 0 2px 4px rgba(5, 150, 105, 0.1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- GLOBAL LOADING OVERLAY -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex-col items-center justify-center text-white">
+        <div class="w-12 h-12 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p id="loadingText" class="text-base font-semibold tracking-wide">Memuat data ujian...</p>
+    </div>
+
+    <!-- CUSTOM MODAL DIALOG -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all border border-slate-100">
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modalIconContainer" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                    <!-- Icon injected via JS -->
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            </div>
+            <div id="modalBody" class="text-sm text-slate-600 leading-relaxed mb-6">
+                <!-- Message injected via JS -->
+            </div>
+            <div id="modalActions" class="flex justify-end gap-3">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 1: LOGIN PAGE ==================== -->
+    <div id="loginView" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-100">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+            <!-- Header Banner -->
+            <div class="bg-emerald-700 text-white p-6 text-center relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-600 rounded-full opacity-50"></div>
+                <div class="absolute -left-6 -bottom-6 w-20 h-20 bg-emerald-800 rounded-full opacity-50"></div>
+                
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-20 h-20 bg-white rounded-2xl p-2 shadow-md mb-3 flex items-center justify-center">
+                        <img src="https://iili.io/Ce8iqts.png" alt="Logo MI Terpadu Al Ishlah" 
+                             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23047857%22/><text x=%2250%22 y=%2262%22 font-family=%22Arial%22 font-size=%2240%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>MI</text></svg>';"
+                             class="w-full h-full object-contain">
+                    </div>
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-emerald-200">Yayasan Al Ishlah Gorontalo</h2>
+                    <h1 class="text-xl font-extrabold tracking-tight mt-0.5">MI TERPADU AL ISHLAH</h1>
+                    <p class="text-xs text-emerald-100 mt-1">Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027</p>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="p-6 sm:p-8">
+                <!-- Info Exam Badge -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 mb-6 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Kelas / Fase</span>
+                        <span class="font-bold text-slate-700">Kelas VI / Fase C</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Alokasi Waktu</span>
+                        <span class="font-bold text-emerald-700">120 Menit (25 Soal)</span>
+                    </div>
+                </div>
+
+                <!-- Alert status backend -->
+                <div id="connectionAlert" class="hidden mb-4 p-3 rounded-xl text-xs flex items-start gap-2.5"></div>
+
+                <form id="loginForm" class="space-y-4">
+                    <!-- Search & Select Student -->
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Nama Peserta Didik <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="text" id="studentSearchInput" autocomplete="off"
+                                   placeholder="Ketik atau pilih nama kamu..."
+                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <input type="hidden" id="selectedStudentName" required>
+                        <!-- Dropdown List -->
+                        <div id="studentDropdown" class="hidden absolute z-20 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Select Rombel Kelas -->
+                    <div>
+                        <label for="rombelSelect" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Rombel Kelas <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="rombelSelect" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                            <option value="" disabled selected>-- Pilih Rombel Kelas --</option>
+                            <option value="Al Aqsa">Al Aqsa</option>
+                            <option value="Al Quds">Al Quds</option>
+                            <option value="Shafa">Shafa</option>
+                            <option value="Marwah">Marwah</option>
+                        </select>
+                    </div>
+
+                    <!-- Select Subject -->
+                    <div>
+                        <label for="subjectSelect" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Mata Pelajaran <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="subjectSelect" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                            <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                        </select>
+                    </div>
+
+                    <!-- Petunjuk Singkat -->
+                    <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+                        <p class="font-bold flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Petunjuk Pengerjaan:
+                        </p>
+                        <ul class="list-disc list-inside text-amber-800 space-y-0.5 pl-1">
+                            <li>Awali dengan membaca <em>Basmallah</em> dan berdoa.</li>
+                            <li>Dilarang berpindah tab/aplikasi selama ujian berlangsung.</li>
+                            <li>Jawaban tersimpan otomatis di perangkat ini.</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" id="startExamBtn"
+                            class="w-full py-3.5 px-6 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 text-sm mt-2">
+                        <span>Mulai Ujian Sekarang</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: EXAM WORKSPACE ==================== -->
+    <div id="examView" class="hidden flex-1 flex flex-col">
+        <!-- Top Sticky Navbar -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                <!-- School & Subject Info -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="https://iili.io/Ce8iqts.png" alt="Logo"
+                         onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23047857%22/><text x=%2250%22 y=%2262%22 font-family=%22Arial%22 font-size=%2240%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>MI</text></svg>';"
+                         class="w-10 h-10 object-contain shrink-0">
+                    <div class="truncate">
+                        <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">MI Terpadu Al Ishlah</h1>
+                        <p class="text-xs text-slate-500 truncate" id="headerSubjectInfo">Pendidikan Pancasila • Kelas VI</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Timer & Student Info -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="hidden md:flex flex-col items-end mr-2">
+                        <span class="text-xs font-bold text-slate-800" id="headerStudentName">Nama Siswa</span>
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Tersimpan Otomatis
+                        </span>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <div id="timerBox" class="bg-slate-900 text-white px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="timerDisplay" class="font-mono text-sm sm:text-base font-bold tracking-wider">02:00:00</span>
+                    </div>
+
+                    <!-- Mobile Nav Drawer Toggle -->
+                    <button id="toggleNavDrawerBtn" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Daftar Nomor Soal">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Exam Content Grid -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Question Area (8 Cols) -->
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 flex flex-col min-h-[480px]">
+                <!-- Question Header -->
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 rounded-t-2xl">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">
+                            SOAL NO. <span id="currentQuestionNumber">1</span>
+                        </span>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-md">
+                            Pilihan Ganda
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="tabViolationBadge" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+                            Peringatan Keluar Tab: <span id="violationCountHeader">0</span>x
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Question Text & Options -->
+                <div class="p-6 sm:p-8 flex-1">
+                    <div id="questionText" class="text-base sm:text-lg text-slate-800 font-medium leading-relaxed mb-6 whitespace-pre-line">
+                        <!-- Question text injected here -->
+                    </div>
+
+                    <div id="optionsContainer" class="space-y-3">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+
+                <!-- Bottom Action Bar -->
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+                    <button id="prevBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Sebelumnya
+                    </button>
+
+                    <!-- Ragu-ragu Toggle -->
+                    <label class="cursor-pointer select-none flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm transition-all">
+                        <input type="checkbox" id="doubtCheckbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                        <span>Ragu-ragu</span>
+                    </label>
+
+                    <button id="nextBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-1.5 shadow-sm transition-all">
+                        <span>Selanjutnya</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+
+                    <button id="finishExamBtnMain" class="hidden px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center gap-1.5 shadow-sm transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Kumpulkan Ujian</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Navigation Grid & Submit (4 Cols) -->
+            <aside id="navSidebar" class="hidden lg:block lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sticky top-22">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider">Navigasi Nomor Soal</h3>
+                    <span class="text-xs font-semibold text-slate-500" id="answeredCounterText">0 / 25 Terjawab</span>
+                </div>
+
+                <!-- Legend -->
+                <div class="grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-600 mb-4 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Terjawab
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Kosong
+                    </div>
+                </div>
+
+                <!-- Grid Numbers -->
+                <div id="questionGrid" class="grid grid-cols-5 gap-2.5 mb-6">
+                    <!-- Number buttons injected here -->
+                </div>
+
+                <button id="submitExamSidebarBtn" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-600/20 transition-all text-sm flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Kumpulkan Ujian</span>
+                </button>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Mobile Navigation Modal Drawer -->
+    <div id="mobileNavModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden lg:hidden flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-800">Daftar Nomor Soal</h3>
+                <button id="closeMobileNavBtn" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="flex justify-between text-xs text-slate-600 mb-3">
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></i> Dijawab</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-amber-400 inline-block"></i> Ragu</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-slate-200 inline-block"></i> Belum</span>
+            </div>
+            <div id="mobileQuestionGrid" class="grid grid-cols-5 gap-2 mb-5 max-h-60 overflow-y-auto p-1"></div>
+            <button id="submitExamMobileBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm">
+                Kumpulkan Ujian Sekarang
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: RESULT / SUMMARY PAGE ==================== -->
+    <div id="resultView" class="hidden flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-100">
+        <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-center">
+            <div class="bg-emerald-700 text-white p-8">
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-xs rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h2 class="text-2xl font-extrabold">Alhamdulillah, Ujian Selesai!</h2>
+                <p class="text-emerald-100 text-sm mt-1">Jawaban kamu telah berhasil direkam dan dikirim.</p>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <!-- Student Meta -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 mb-6 text-left space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Nama Siswa:</span>
+                        <span class="font-bold text-slate-800" id="resStudentName">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Rombel Kelas:</span>
+                        <span class="font-bold text-slate-800" id="resRombel">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Mata Pelajaran:</span>
+                        <span class="font-bold text-slate-800" id="resSubject">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Durasi Pengerjaan:</span>
+                        <span class="font-semibold text-slate-700" id="resDuration">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Status Pengiriman Server:</span>
+                        <span id="resSyncStatus" class="font-bold text-emerald-600">Terkirim ke Spreadsheet</span>
+                    </div>
+                </div>
+
+                <!-- Score Display -->
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Nilai Akhir Objektif</span>
+                    <div class="text-5xl font-black text-emerald-600 my-2" id="resScore">0</div>
+                    <p class="text-xs text-slate-500" id="resCorrectDetail">Benar 0 dari 25 soal</p>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-blue-800 mb-6">
+                    Terima kasih telah mengerjakan Asesmen Sumatif Akhir Semester dengan jujur dan penuh tanggung jawab. Silakan tutup halaman ini atau kembali ke halaman awal.
+                </div>
+
+                <button onclick="location.reload()" class="w-full py-3 px-6 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-sm transition-all">
+                    Kembali ke Halaman Utama
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI BACKEND GOOGLE APPS SCRIPT (GAS)
+        // =========================================================================
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxHk13FtjEJObKOa4I9M0EZZxnHlnBNimHLXMZV0Ec9OFZR22JInGIIBcALKegY_cg2_Q/exec";
+
+        // =========================================================================
+        // PENGATURAN UJIAN & BANK SOAL (EKSTRAKSI LENGKAP 25 SOAL)
+        // =========================================================================
+        const EXAM_CONFIG = {
+            schoolName: "MI Terpadu Al Ishlah",
+            examTitle: "Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027",
+            classPhase: "Kelas VI / Fase C",
+            defaultSubject: "Pendidikan Pancasila",
+            durationMinutes: 120
+        };
+
+        const QUESTIONS = [
+            {
+                id: 1,
+                type: "pg",
+                question: "Saat pemilihan ketua kelas 6 di madrasah, guru membimbing siswa untuk memilih pemimpin melalui jalan musyawarah atau pemungutan suara yang demokratis. Kegiatan ini merupakan penerapan Pancasila sila ke- ....",
+                options: {
+                    A: "sila pertama",
+                    B: "sila kedua",
+                    C: "sila ketiga",
+                    D: "sila keempat"
+                },
+                answer: "D"
+            },
+            {
+                id: 2,
+                type: "pg",
+                question: "Ketika melihat seorang pedagang keliling di depan madrasah yang sedang kesulitan karena gerobaknya ban bocor, sikap kemanusiaan yang sesuai dengan sila kedua Pancasila dan ajaran Islam (saling menolong dalam kebaikan) adalah ....",
+                options: {
+                    A: "membiarkan pedagang tersebut karena bukan urusan kita",
+                    B: "menertawakan musibah yang dialami sang pedagang",
+                    C: "membantu membawakan sebagian barang dagangannya",
+                    D: "melaporkan pedagang tersebut kepada petugas keamanan"
+                },
+                answer: "C"
+            },
+            {
+                id: 3,
+                type: "pg",
+                question: "Setiap hari sebelum memulai pelajaran di MI Terpadu Al Ishlah, murid-murid kelas 6 selalu melaksanakan shalat Dhuha berjamaah dan membaca doa belajar. Kegiatan ini merupakan wujud pengakuan bahwa manusia adalah makhluk ciptaan Allah Swt. yang membutuhkan petunjuk-Nya. Sikap ini sangat selaras dengan nilai Pancasila, khususnya sila ....",
+                options: {
+                    A: "pertama",
+                    B: "kedua",
+                    C: "ketiga",
+                    D: "keempat"
+                },
+                answer: "A"
+            },
+            {
+                id: 4,
+                type: "pg",
+                question: "Ketika bencana banjir melanda salah satu wilayah di Gorontalo, para siswa madrasah mengumpulkan pakaian layak pakai dan sebagian uang saku untuk disalurkan kepada korban bencana. Rasulullah saw. mengajarkan bahwa sesama muslim itu bagaikan satu tubuh. Tindakan para siswa tersebut memadukan nilai ukhuwah Islamiyah dengan penerapan Pancasila sila ke- ....",
+                options: {
+                    A: "satu",
+                    B: "dua",
+                    C: "tiga",
+                    D: "empat"
+                },
+                answer: "B"
+            },
+            {
+                id: 5,
+                type: "pg",
+                question: "Di kelas 6 MI Terpadu Al Ishlah terdapat murid-murid yang berasal dari suku Gorontalo, Jawa, Bugis, dan Minahasa. Walaupun memiliki latar belakang suku dan bahasa daerah yang berbeda, mereka tetap bermain bersama tanpa membeda-bedakan. Sikap ini mencerminkan pengamalan Pancasila sila ketiga yang bertujuan untuk ....",
+                options: {
+                    A: "menunjukkan keragaman suku kepada pihak luar",
+                    B: "membandingkan budaya daerah yang paling hebat",
+                    C: "menghapus seluruh kebiasaan dan tradisi suku daerah",
+                    D: "menjaga keharmonisan dan memperkokoh persatuan bangsa"
+                },
+                answer: "D"
+            },
+            {
+                id: 6,
+                type: "pg",
+                question: "Dalam pembagian tugas piket kelas, ketua kelas membagi tugas secara adil dan merata tanpa membeda-bedakan status sosial atau kedekatan pertemanan. Sikap tersebut mencerminkan nilai sila kelima Pancasila yang sejalan dengan perintah berlaku adil dalam Al-Qur'an, yaitu ....",
+                options: {
+                    A: "mendahulukan hak pribadi di atas kewajiban sendiri",
+                    B: "mengambil hak teman piket yang tidak hadir sekolah",
+                    C: "berlaku adil dan menunaikan kewajiban serta hak dengan seimbang",
+                    D: "menolak melaksanakan tugas piket karena merasa lelah dan capek"
+                },
+                answer: "C"
+            },
+            {
+                id: 7,
+                type: "pg",
+                question: "Nilai kemanusiaan yang adil dan beradab menuntut setiap warga negara untuk menjunjung tinggi harkat dan martabat manusia. Di madrasah, penerapan akhlak mulia ini dapat dilihat saat siswa ....",
+                options: {
+                    A: "membuli teman sekelas yang memiliki kekurangan fisik",
+                    B: "menghormati guru, menyayangi teman, dan berbicara dengan santun",
+                    C: "berbuat semena-mena kepada adik kelas yang baru masuk",
+                    D: "acuh tak acuh ketika ada teman yang tertimpa musibah"
+                },
+                answer: "B"
+            },
+            {
+                id: 8,
+                type: "pg",
+                question: "Upacara bendera rutin dilaksanakan setiap Senin pagi. Sesuai dengan nilai-nilai Pancasila, sebagai siswa yang baik, Marham melaksanakan upacara dengan rasa ....",
+                options: {
+                    A: "nasionalisme atau cinta tanah air",
+                    B: "keimanan dan ketakwaan pada Tuhan",
+                    C: "disiplin, tenggang rasa, dan toleransi",
+                    D: "biasa saja karena sering dilakukan"
+                },
+                answer: "A"
+            },
+            {
+                id: 9,
+                type: "pg",
+                question: "Sila pertama Pancasila, yaitu \"Ketuhanan Yang Maha Esa\", mengajarkan kita untuk mengimani adanya Allah Swt. Di dalam Al-Qur'an surah Al-Ikhlas, ditegaskan bahwa Allah itu Maha Esa (Tunggal). Perilaku sehari-hari yang sesuai dengan pengamalan sila pertama yang dijiwai oleh nilai keislaman adalah ....",
+                options: {
+                    A: "berteman hanya dengan orang yang memiliki suku dan budaya yang sama",
+                    B: "melaksanakan shalat lima waktu dengan khusyuk dan berdoa sebelum belajar",
+                    C: "membantu ibu membersihkan halaman rumah tanpa harus diminta",
+                    D: "mengantre dengan tertib saat membeli jajanan di kantin sekolah"
+                },
+                answer: "B"
+            },
+            {
+                id: 10,
+                type: "pg",
+                question: "Perhatikan pernyataan berikut!\n(1) Menjaga persatuan dan kesatuan antar warga madrasah.\n(2) Mengutamakan kepentingan kelompok sendiri di atas kepentingan bersama.\n(3) Membina ukhuwah wathaniyah (persaudaraan kebangsaan) demi keutuhan NKRI.\n(4) Menimbulkan perpecahan karena perbedaan pendapat.\n\nWujud pengamalan nilai sila ketiga Pancasila ditunjukkan oleh nomor ....",
+                options: {
+                    A: "(1) dan (2)",
+                    B: "(2) dan (4)",
+                    C: "(1) dan (3)",
+                    D: "(3) dan (4)"
+                },
+                answer: "C"
+            },
+            {
+                id: 11,
+                type: "pg",
+                question: "Salah satu contoh penerapan nilai persatuan dalam lingkungan masyarakat adalah ....",
+                options: {
+                    A: "mengikuti upacara bendera tiap hari Senin",
+                    B: "memperhatikan guru saat mengajar di kelas",
+                    C: "membantu adik menyelesaikan pekerjaan rumah",
+                    D: "mengikuti kegiatan-kegiatan remaja di lingkungan"
+                },
+                answer: "D"
+            },
+            {
+                id: 12,
+                type: "pg",
+                question: "Berikut ini yang termasuk pengamalan Pancasila sila ke-2 adalah ....",
+                options: {
+                    A: "menaati peraturan atau norma yang berlaku di daerah atau negara setempat",
+                    B: "memaksakan kehendak diri sendiri atau orang lain untuk kepentingan tertentu",
+                    C: "tidak suka memaksakan kehendak orang lain dalam memutuskan sesuatu masalah",
+                    D: "mengakui setiap warga negara Indonesia memiliki hak dan kewajiban yang sama"
+                },
+                answer: "D"
+            },
+            {
+                id: 13,
+                type: "pg",
+                question: "Fatimah selalu menyisihkan sebagian uang jajannya untuk ditabung setiap hari serta tidak membeli barang-barang secara berlebihan. Dalam Islam, perilaku hemat dan tidak boros sangat dianjurkan karena pemborosan adalah perilaku yang tidak disukai Allah Swt. Dalam Pancasila, sikap Fatimah merupakan pengamalan sila yang dilambangkan dengan ....",
+                options: {
+                    A: "bintang emas",
+                    B: "rantai emas",
+                    C: "pohon beringin",
+                    D: "padi dan kapas"
+                },
+                answer: "D"
+            },
+            {
+                id: 14,
+                type: "pg",
+                question: "Hasan, Ibrahim, dan Lukas merencanakan latihan futsal bersama pada hari Minggu pagi. Namun, karena pada Minggu pagi Lukas harus beribadah ke gereja, mereka bermusyawarah dan sepakat menggeser jadwal latihan menjadi Minggu pukul 13.00 WITA. Sikap Hasan, Ibrahim, dan Lukas mencerminkan perwujudan nilai-nilai Pancasila, khususnya sila ....",
+                options: {
+                    A: "pertama dan keempat",
+                    B: "kedua dan kelima",
+                    C: "ketiga dan kelima",
+                    D: "kedua dan ketiga"
+                },
+                answer: "A"
+            },
+            {
+                id: 15,
+                type: "pg",
+                question: "Dalam suatu musyawarah kelas memutuskan jadwal kerja bakti membersihkan masjid madrasah pada hari Minggu. Meskipun kamu sebenarnya ingin beristirahat di rumah, keputusan tersebut telah disepakati bersama. Sikap berjiwa besar yang harus kamu tunjukkan adalah ....",
+                options: {
+                    A: "menolak hadir dan memboikot kegiatan kerja bakti",
+                    B: "menerima dan melaksanakan keputusan musyawarah",
+                    C: "protes kepada guru karena keputusan tidak sesuai keinginan",
+                    D: "datang terlambat dengan sengaja saat kerja bakti dimulai"
+                },
+                answer: "B"
+            },
+            {
+                id: 16,
+                type: "pg",
+                question: "Rasulullah SAW bersabda “Kumpulkan para hamba yang mukmin dari umatku lalu musyawarahlah di antara kalian dan jangan kamu putuskan suatu perkara berdasarkan satu pendapat saja”. Musyawarah mufakat adalah cara pengambilan keputusan bersama dengan mengutamakan kepentingan banyak orang. Arti penting musyawarah dalam kehidupan bermasyarakat adalah ....",
+                options: {
+                    A: "menghilangkan hak berbicara",
+                    B: "menimbulkan perdebatan panjang",
+                    C: "memberikan kemenangan individu",
+                    D: "mempererat kebersamaan dan mufakat"
+                },
+                answer: "D"
+            },
+            {
+                id: 17,
+                type: "pg",
+                question: "Di lingkungan rukun tetangga (RT), warga berkumpul untuk merencanakan kegiatan peringatan HUT RI. Pak RT mempersilakan setiap warga memberikan usul secara bergantian. Sikap warga saat rapat berlangsung sebaiknya adalah ....",
+                options: {
+                    A: "berbicara serentak agar usulnya didengar duluan",
+                    B: "meninggalkan tempat rapat jika usulnya ditolak",
+                    C: "mendengarkan dengan saksama saat orang lain berpendapat",
+                    D: "memaksakan kehendak agar pendapatnya langsung disetujui"
+                },
+                answer: "C"
+            },
+            {
+                id: 18,
+                type: "pg",
+                question: "Adab menyampaikan pendapat dalam musyawarah menuntut kita untuk bersikap santun dan tidak mencela pendapat orang lain. Rasulullah saw. teladan kita bersabda bahwa orang yang beriman hendaknya berkata baik atau diam. Implementasi adab ini dalam rapat kelas adalah ....",
+                options: {
+                    A: "menertawakan ide usul teman yang dianggap kurang bagus",
+                    B: "diam saja dan marah-marah setelah rapat selesai",
+                    C: "mengangkat tangan terlebih dahulu kemudian berbicara",
+                    D: "memaksakan kehendak dengan menggebrak meja"
+                },
+                answer: "C"
+            },
+            {
+                id: 19,
+                type: "pg",
+                question: "Rasulullah SAW. dikenal sering bermusyawarah dengan para sahabat sebelum mengambil keputusan penting, misalnya saat Perang Badar atau Perang Uhud. Keteladanan ini mengajarkan kita bahwa musyawarah bertujuan untuk ....",
+                options: {
+                    A: "menunjukkan siapa yang paling pandai berdebat",
+                    B: "memenangkan kelompok tertentu dengan segala cara",
+                    C: "menghimpun gagasan terbaik demi keputusan bersama",
+                    D: "menghindari tanggung jawab jika keputusan gagal"
+                },
+                answer: "C"
+            },
+            {
+                id: 20,
+                type: "pg",
+                question: "Musyawarah melatih kita untuk mendengarkan dan menghargai pendapat orang lain. Musyawarah juga melatih kita untuk berani berbicara mengemukakan pendapat kita. Sebagaimana Nabi Muhammad saw. rutin bermusyawarah dengan para sahabat dalam berbagai urusan taktis dan sosial, seperti pada Perang Uhud, Perang Khandaq, dan Perjanjian Hudaibiyah. Beliau bahkan terbuka meminta saran dari Ummu Salamah saat peristiwa Hudaibiyah. Yang termasuk ciri-ciri musyawarah adalah ....",
+                options: {
+                    A: "semua orang memiliki hak untuk berpendapat",
+                    B: "tidak semua orang yang boleh berpendapat",
+                    C: "menolak hasil musyawarah dengan marah-marah",
+                    D: "menerima hasil musyawarah dengan terpaksa"
+                },
+                answer: "A"
+            },
+            {
+                id: 21,
+                type: "pg",
+                question: "Rasulullah SAW menegaskan bahwa asal-usul suku, bangsa, atau warna kulit tidak menjadikan seseorang lebih unggul daripada yang lain. Contoh sikap toleransi terhadap keberagaman budaya adalah ....",
+                options: {
+                    A: "menertawakan pakaian adat daerah lain",
+                    B: "menghargai pertunjukan seni dari berbagai daerah",
+                    C: "melarang semua teman memakai pakaian adat",
+                    D: "menghina bahasa daerah lain dengan tidak sopan"
+                },
+                answer: "B"
+            },
+            {
+                id: 22,
+                type: "pg",
+                question: "Rumah adat tradisional masyarakat Gorontalo yang memiliki bentuk panggung unik berporos pada nilai-nilai Islam dan budaya lokal dinamakan ....",
+                options: {
+                    A: "Rumah Gadang",
+                    B: "Rumah Joglo",
+                    C: "Rumah Dulohupa",
+                    D: "Rumah Honai"
+                },
+                answer: "C"
+            },
+            {
+                id: 23,
+                type: "pg",
+                question: "Izul berasal dari Sumatra Barat. Sesuai tradisi keluarganya selalu menyajikan makanan pedas. Suatu hari Akmal berkunjung ke rumah Izul untuk mengerjakan tugas kelompok. Saat makan siang Izul menghidangkan masakan yang pedas, sedangkan Akmal tidak terbiasa dengan masakan pedas. Tindakan yang sebaiknya Akmal lakukan adalah ....",
+                options: {
+                    A: "memaksakan diri memakan hidangan pedas",
+                    B: "meminta Izul menyediakan pilihan makanan lainnya",
+                    C: "menyampaikan ketidaksukaannya terhadap makanan pedas",
+                    D: "mencicipi sedikit makanan untuk menghormati tuan rumah"
+                },
+                answer: "D"
+            },
+            {
+                id: 24,
+                type: "pg",
+                question: "Memiliki sikap toleransi budaya tidak berarti melupakan budaya sendiri dan hanya mempelajari budaya lain. Demikian juga dalam toleransi agama, kita tidak boleh mencampuradukkan ajaran agama atau ikut beribadah dengan tata cara agama lain. Toleransi beragama dapat kalian lakukan dengan menghormati teman yang berbeda agama dan membantu saat mereka membutuhkan. Contoh tindakan yang termasuk dalam menghormati keberagaman dalam masyarakat adalah ....",
+                options: {
+                    A: "menghormati dan melaksanakan nasihat orang tua",
+                    B: "menghadiri kegiatan upacara adat di lingkungan tempat tinggal",
+                    C: "melaksanakan piket kelas bersama teman kelompok sesuai jadwal",
+                    D: "berteman dengan semua teman tanpa membedakan suku, ras, dan budaya"
+                },
+                answer: "B"
+            },
+            {
+                id: 25,
+                type: "pg",
+                question: "Setiap daerah memiliki ciri khas alat musik daerah masing-masing. Alat musik daerah khas Gorontalo adalah ....",
+                options: {
+                    A: "sampe",
+                    B: "bonang",
+                    C: "tifa",
+                    D: "polopalo"
+                },
+                answer: "D"
+            }
+        ];
+
+        // =========================================================================
+        // STATE MANAGEMENT
+        // =========================================================================
+        let state = {
+            studentsList: [],
+            subjectsList: ["Pendidikan Pancasila"],
+            submittedRecords: [], // Dari server jika tersedia
+            currentUser: "",
+            currentRombel: "",
+            currentSubject: "Pendidikan Pancasila",
+            currentQuestionIndex: 0,
+            answers: {},      // { 1: 'A', 2: 'C' }
+            doubts: {},       // { 1: true }
+            timeLeftSeconds: EXAM_CONFIG.durationMinutes * 60,
+            startTimeTimestamp: null,
+            tabViolations: 0,
+            isExamActive: false,
+            timerInterval: null
+        };
+
+        // Fallback daftar siswa jika GAS_URL belum diisi atau offline
+        const FALLBACK_STUDENTS = [
+            "Ahmad Fauzan Al-Ghifari",
+            "Aisyah Humaira Putri",
+            "Fatimah Az-Zahra",
+            "Hasan Al-Banna",
+            "Ibrahim Khalilullah",
+            "Marhamah Salsabila",
+            "Muhammad Izul Haq",
+            "Akmal Ramadhan",
+            "Siti Khadijah",
+            "Zaid bin Haritsah"
+        ];
+
+        // =========================================================================
+        // UI HELPER FUNCTIONS (LOADING & CUSTOM MODAL)
+        // =========================================================================
+        function showLoading(text = "Memproses...") {
+            document.getElementById("loadingText").textContent = text;
+            const el = document.getElementById("loadingOverlay");
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function hideLoading() {
+            const el = document.getElementById("loadingOverlay");
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        function showModal({ title, message, type = "info", confirmText = "Ya, Lanjutkan", cancelText = "Batal", showCancel = true, onConfirm = null }) {
+            const modal = document.getElementById("customModal");
+            const iconContainer = document.getElementById("modalIconContainer");
+            const titleEl = document.getElementById("modalTitle");
+            const bodyEl = document.getElementById("modalBody");
+            const actionsEl = document.getElementById("modalActions");
+
+            titleEl.textContent = title;
+            bodyEl.innerHTML = message;
+
+            // Icon styling based on type
+            if (type === "warning") {
+                iconContainer.className = "w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0";
+                iconContainer.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else if (type === "danger") {
+                iconContainer.className = "w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0";
+                iconContainer.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                iconContainer.className = "w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0";
+                iconContainer.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            actionsEl.innerHTML = "";
+
+            if (showCancel) {
+                const cancelBtn = document.createElement("button");
+                cancelBtn.className = "px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition-all";
+                cancelBtn.textContent = cancelText;
+                cancelBtn.onclick = () => closeModal();
+                actionsEl.appendChild(cancelBtn);
+            }
+
+            const confirmBtn = document.createElement("button");
+            confirmBtn.className = type === "danger" 
+                ? "px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-all"
+                : "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all";
+            confirmBtn.textContent = confirmText;
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (typeof onConfirm === "function") onConfirm();
+            };
+            actionsEl.appendChild(confirmBtn);
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("customModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // =========================================================================
+        // INITIALIZATION & FETCH DATA FROM GAS
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", async () => {
+            await fetchInitialData();
+            setupLoginInteractions();
+            checkExistingSession();
+        });
+
+        async function fetchInitialData() {
+            const alertBox = document.getElementById("connectionAlert");
+            
+            if (!GAS_URL || GAS_URL === "MASUKKAN_URL_WEB_APP_GAS_DI_SINI") {
+                state.studentsList = [...FALLBACK_STUDENTS];
+                state.subjectsList = ["Pendidikan Pancasila"];
+                populateSubjectDropdown();
+                alertBox.className = "mb-4 p-3 rounded-xl text-xs flex items-start gap-2.5 bg-amber-50 border border-amber-200 text-amber-800";
+                alertBox.innerHTML = `<svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Mode Demo/Offline: URL Google Apps Script belum diatur. Menggunakan daftar siswa simulasi.</span>`;
+                alertBox.classList.remove("hidden");
+                return;
+            }
+
+            showLoading("Mengambil daftar siswa dan mata pelajaran...");
+            try {
+                const response = await fetch(GAS_URL);
+                if (!response.ok) throw new Error("Gagal terhubung ke server");
+                const data = await response.json();
+
+                state.studentsList = Array.isArray(data.siswa) && data.siswa.length > 0 ? data.siswa : [...FALLBACK_STUDENTS];
+                state.subjectsList = Array.isArray(data.mapel) && data.mapel.length > 0 ? data.mapel : ["Pendidikan Pancasila"];
+                state.submittedRecords = Array.isArray(data.sudahUjian) ? data.sudahUjian : [];
+
+                populateSubjectDropdown();
+            } catch (error) {
+                console.error("Fetch GAS error:", error);
+                state.studentsList = [...FALLBACK_STUDENTS];
+                state.subjectsList = ["Pendidikan Pancasila"];
+                populateSubjectDropdown();
+                alertBox.className = "mb-4 p-3 rounded-xl text-xs flex items-start gap-2.5 bg-rose-50 border border-rose-200 text-rose-800";
+                alertBox.innerHTML = `<svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Gagal memuat data server. Menggunakan data cadangan lokal.</span>`;
+                alertBox.classList.remove("hidden");
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function populateSubjectDropdown() {
+            const select = document.getElementById("subjectSelect");
+            select.innerHTML = "";
+            state.subjectsList.forEach(mapel => {
+                const opt = document.createElement("option");
+                opt.value = mapel;
+                opt.textContent = mapel;
+                if (mapel.toLowerCase().includes("pancasila")) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        // =========================================================================
+        // LOGIN & SEARCHABLE DROPDOWN
+        // =========================================================================
+        function setupLoginInteractions() {
+            const searchInput = document.getElementById("studentSearchInput");
+            const hiddenInput = document.getElementById("selectedStudentName");
+            const dropdown = document.getElementById("studentDropdown");
+
+            function renderStudentOptions(filter = "") {
+                dropdown.innerHTML = "";
+                const filtered = state.studentsList.filter(name => 
+                    name.toLowerCase().includes(filter.toLowerCase())
+                );
+
+                if (filtered.length === 0) {
+                    dropdown.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Nama siswa tidak ditemukan</div>`;
+                } else {
+                    filtered.forEach(name => {
+                        const item = document.createElement("div");
+                        item.className = "px-4 py-2.5 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer font-medium transition-colors";
+                        item.textContent = name;
+                        item.onclick = () => {
+                            searchInput.value = name;
+                            hiddenInput.value = name;
+                            dropdown.classList.add("hidden");
+                        };
+                        dropdown.appendChild(item);
+                    });
+                }
+            }
+
+            searchInput.addEventListener("focus", () => {
+                renderStudentOptions(searchInput.value);
+                dropdown.classList.remove("hidden");
+            });
+
+            searchInput.addEventListener("input", (e) => {
+                hiddenInput.value = ""; // Reset exact selection until clicked
+                renderStudentOptions(e.target.value);
+                dropdown.classList.remove("hidden");
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.add("hidden");
+                }
+            });
+
+            // Handle Form Submit
+            document.getElementById("loginForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const typedName = searchInput.value.trim();
+                const exactMatch = state.studentsList.find(s => s.toLowerCase() === typedName.toLowerCase());
+                const studentName = hiddenInput.value || exactMatch;
+                const rombel = document.getElementById("rombelSelect").value;
+                const subject = document.getElementById("subjectSelect").value;
+
+                if (!studentName) {
+                    showModal({
+                        title: "Nama Belum Dipilih",
+                        message: "Silakan pilih nama lengkap kamu dari daftar yang tersedia.",
+                        type: "warning",
+                        showCancel: false,
+                        confirmText: "Mengerti"
+                    });
+                    return;
+                }
+
+                if (!rombel) {
+                    showModal({
+                        title: "Rombel Belum Dipilih",
+                        message: "Silakan pilih rombel kelas kamu terlebih dahulu (Al Aqsa, Al Quds, Shafa, atau Marwah).",
+                        type: "warning",
+                        showCancel: false,
+                        confirmText: "Mengerti"
+                    });
+                    return;
+                }
+
+                // Cek validasi apakah sudah pernah mengerjakan mapel ini
+                if (hasAlreadySubmitted(studentName, subject)) {
+                    showModal({
+                        title: "Akses Ditolak",
+                        message: `Siswa atas nama <strong>${studentName}</strong> sudah mengumpulkan ujian untuk mata pelajaran <strong>${subject}</strong>. Ujian tidak dapat dikerjakan ulang.`,
+                        type: "danger",
+                        showCancel: false,
+                        confirmText: "Tutup"
+                    });
+                    return;
+                }
+
+                startExam(studentName, rombel, subject);
+            });
+        }
+
+        function getStorageKey(studentName, subject) {
+            const cleanName = studentName.replace(/\s+/g, "_").toLowerCase();
+            const cleanSubj = subject.replace(/\s+/g, "_").toLowerCase();
+            return `cbt_alishlah_2026_${cleanName}_${cleanSubj}`;
+        }
+
+        function getSubmittedKey(studentName, subject) {
+            return `${getStorageKey(studentName, subject)}_SUBMITTED`;
+        }
+
+        function hasAlreadySubmitted(studentName, subject) {
+            // 1. Cek localStorage
+            if (localStorage.getItem(getSubmittedKey(studentName, subject)) === "true") {
+                return true;
+            }
+            // 2. Cek data dari GAS jika ada
+            return state.submittedRecords.some(rec => 
+                rec.nama && rec.mapel &&
+                rec.nama.toLowerCase() === studentName.toLowerCase() &&
+                rec.mapel.toLowerCase() === subject.toLowerCase()
+            );
+        }
+
+        function checkExistingSession() {
+            const activeSessionMeta = localStorage.getItem("cbt_alishlah_active_session");
+            if (activeSessionMeta) {
+                try {
+                    const { studentName, rombel, subject } = JSON.parse(activeSessionMeta);
+                    if (studentName && subject && !hasAlreadySubmitted(studentName, subject)) {
+                        startExam(studentName, rombel || "", subject, true);
+                    }
+                } catch (e) {
+                    localStorage.removeItem("cbt_alishlah_active_session");
+                }
+            }
+        }
+
+        // =========================================================================
+        // EXAM ENGINE & LOCAL STORAGE PERSISTENCE
+        // =========================================================================
+        function startExam(studentName, rombel, subject, isResume = false) {
+            state.currentUser = studentName;
+            state.currentRombel = rombel;
+            state.currentSubject = subject;
+            state.isExamActive = true;
+
+            const storageKey = getStorageKey(studentName, subject);
+            const savedData = localStorage.getItem(storageKey);
+
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    state.answers = parsed.answers || {};
+                    state.doubts = parsed.doubts || {};
+                    state.timeLeftSeconds = typeof parsed.timeLeftSeconds === "number" ? parsed.timeLeftSeconds : EXAM_CONFIG.durationMinutes * 60;
+                    state.tabViolations = parsed.tabViolations || 0;
+                    state.startTimeTimestamp = parsed.startTimeTimestamp || Date.now();
+                    state.currentQuestionIndex = parsed.currentQuestionIndex || 0;
+                    if (parsed.rombel) state.currentRombel = parsed.rombel;
+                } catch (e) {
+                    resetFreshExamState();
+                }
+            } else {
+                resetFreshExamState();
+            }
+
+            localStorage.setItem("cbt_alishlah_active_session", JSON.stringify({ studentName, rombel: state.currentRombel, subject }));
+            saveProgressToLocal();
+
+            // Update UI Headers
+            document.getElementById("headerStudentName").textContent = state.currentRombel ? `${studentName} (${state.currentRombel})` : studentName;
+            document.getElementById("headerSubjectInfo").textContent = `${subject} • ${EXAM_CONFIG.classPhase}${state.currentRombel ? ` - ${state.currentRombel}` : ""}`;
+            updateViolationBadge();
+
+            // Switch Views
+            document.getElementById("loginView").classList.add("hidden");
+            document.getElementById("examView").classList.remove("hidden");
+
+            renderQuestion(state.currentQuestionIndex);
+            renderNavigationGrids();
+            startTimer();
+            setupExamEventListeners();
+        }
+
+        function resetFreshExamState() {
+            state.answers = {};
+            state.doubts = {};
+            state.timeLeftSeconds = EXAM_CONFIG.durationMinutes * 60;
+            state.tabViolations = 0;
+            state.startTimeTimestamp = Date.now();
+            state.currentQuestionIndex = 0;
+        }
+
+        function saveProgressToLocal() {
+            if (!state.currentUser || !state.currentSubject) return;
+            const storageKey = getStorageKey(state.currentUser, state.currentSubject);
+            const payload = {
+                rombel: state.currentRombel,
+                answers: state.answers,
+                doubts: state.doubts,
+                timeLeftSeconds: state.timeLeftSeconds,
+                tabViolations: state.tabViolations,
+                startTimeTimestamp: state.startTimeTimestamp,
+                currentQuestionIndex: state.currentQuestionIndex
+            };
+            localStorage.setItem(storageKey, JSON.stringify(payload));
+        }
+
+        // =========================================================================
+        // TIMER COUNTDOWN
+        // =========================================================================
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            updateTimerDisplay();
+
+            state.timerInterval = setInterval(() => {
+                if (!state.isExamActive) return;
+
+                state.timeLeftSeconds--;
+                if (state.timeLeftSeconds <= 0) {
+                    state.timeLeftSeconds = 0;
+                    updateTimerDisplay();
+                    clearInterval(state.timerInterval);
+                    autoSubmitOnTimeout();
+                    return;
+                }
+
+                updateTimerDisplay();
+                if (state.timeLeftSeconds % 5 === 0) {
+                    saveProgressToLocal();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hrs = Math.floor(state.timeLeftSeconds / 3600);
+            const mins = Math.floor((state.timeLeftSeconds % 3600) / 60);
+            const secs = state.timeLeftSeconds % 60;
+
+            const formatted = [
+                String(hrs).padStart(2, '0'),
+                String(mins).padStart(2, '0'),
+                String(secs).padStart(2, '0')
+            ].join(':');
+
+            const displayEl = document.getElementById("timerDisplay");
+            const boxEl = document.getElementById("timerBox");
+            displayEl.textContent = formatted;
+
+            // Peringatan warna merah jika sisa < 5 menit
+            if (state.timeLeftSeconds <= 300) {
+                boxEl.classList.remove("bg-slate-900");
+                boxEl.classList.add("bg-rose-600", "animate-pulse");
+            }
+        }
+
+        function autoSubmitOnTimeout() {
+            showModal({
+                title: "Waktu Ujian Habis!",
+                message: "Alokasi waktu 120 menit telah berakhir. Jawaban kamu akan dikumpulkan secara otomatis sekarang.",
+                type: "warning",
+                showCancel: false,
+                confirmText: "Lihat Hasil",
+                onConfirm: () => finalizeAndSubmitExam(true)
+            });
+            // Otomatis eksekusi submit setelah 2 detik meski modal tidak diklik
+            setTimeout(() => {
+                if (state.isExamActive) {
+                    closeModal();
+                    finalizeAndSubmitExam(true);
+                }
+            }, 2500);
+        }
+
+        // =========================================================================
+        // RENDER QUESTION & NAVIGATION
+        // =========================================================================
+        function renderQuestion(index) {
+            state.currentQuestionIndex = index;
+            const q = QUESTIONS[index];
+            const total = QUESTIONS.length;
+
+            document.getElementById("currentQuestionNumber").textContent = q.id;
+            document.getElementById("questionText").textContent = q.question;
+
+            // Render Options (Pilihan Ganda)
+            const optionsContainer = document.getElementById("optionsContainer");
+            optionsContainer.innerHTML = "";
+
+            const selectedAnswer = state.answers[q.id];
+
+            Object.entries(q.options).forEach(([key, text]) => {
+                const isSelected = selectedAnswer === key;
+                const label = document.createElement("label");
+                label.className = `option-card block cursor-pointer p-4 rounded-xl border-2 ${isSelected ? 'selected border-emerald-600 bg-emerald-50/80' : 'border-slate-200 bg-white'} flex items-start gap-3.5`;
+
+                label.innerHTML = `
+                    <input type="radio" name="question_${q.id}" value="${key}" ${isSelected ? 'checked' : ''} class="sr-only">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 transition-colors ${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                        ${key}
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-800 font-medium leading-snug pt-0.5">
+                        ${text}
+                    </div>
+                `;
+
+                label.addEventListener("click", () => {
+                    selectOption(q.id, key);
+                });
+
+                optionsContainer.appendChild(label);
+            });
+
+            // Update Ragu-ragu checkbox
+            const doubtCheckbox = document.getElementById("doubtCheckbox");
+            doubtCheckbox.checked = !!state.doubts[q.id];
+
+            // Update Prev / Next / Finish buttons
+            const prevBtn = document.getElementById("prevBtn");
+            const nextBtn = document.getElementById("nextBtn");
+            const finishMainBtn = document.getElementById("finishExamBtnMain");
+
+            prevBtn.disabled = index === 0;
+
+            if (index === total - 1) {
+                nextBtn.classList.add("hidden");
+                finishMainBtn.classList.remove("hidden");
+            } else {
+                nextBtn.classList.remove("hidden");
+                finishMainBtn.classList.add("hidden");
+            }
+
+            renderNavigationGrids();
+            saveProgressToLocal();
+        }
+
+        function selectOption(questionId, optionKey) {
+            state.answers[questionId] = optionKey;
+            saveProgressToLocal();
+            renderQuestion(state.currentQuestionIndex);
+        }
+
+        function renderNavigationGrids() {
+            const desktopGrid = document.getElementById("questionGrid");
+            const mobileGrid = document.getElementById("mobileQuestionGrid");
+            desktopGrid.innerHTML = "";
+            mobileGrid.innerHTML = "";
+
+            let answeredCount = 0;
+
+            QUESTIONS.forEach((q, idx) => {
+                const isAnswered = !!state.answers[q.id];
+                const isDoubt = !!state.doubts[q.id];
+                const isCurrent = idx === state.currentQuestionIndex;
+
+                if (isAnswered) answeredCount++;
+
+                let colorClass = "bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200";
+                if (isDoubt) {
+                    colorClass = "bg-amber-400 text-amber-950 border-amber-500 font-bold";
+                } else if (isAnswered) {
+                    colorClass = "bg-emerald-500 text-white border-emerald-600 font-bold";
+                }
+
+                const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-blue-600" : "";
+
+                const createBtn = (isMobile) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = `h-10 rounded-xl border text-xs transition-all flex items-center justify-center ${colorClass} ${ringClass}`;
+                    btn.textContent = q.id;
+                    btn.onclick = () => {
+                        renderQuestion(idx);
+                        if (isMobile) {
+                            document.getElementById("mobileNavModal").classList.add("hidden");
+                        }
+                    };
+                    return btn;
+                };
+
+                desktopGrid.appendChild(createBtn(false));
+                mobileGrid.appendChild(createBtn(true));
+            });
+
+            document.getElementById("answeredCounterText").textContent = `${answeredCount} / ${QUESTIONS.length} Terjawab`;
+        }
+
+        // =========================================================================
+        // EVENT LISTENERS & ANTI-CHEATING (VISIBILITY CHANGE)
+        // =========================================================================
+        let listenersInitialized = false;
+        function setupExamEventListeners() {
+            if (listenersInitialized) return;
+            listenersInitialized = true;
+
+            document.getElementById("prevBtn").addEventListener("click", () => {
+                if (state.currentQuestionIndex > 0) {
+                    renderQuestion(state.currentQuestionIndex - 1);
+                }
+            });
+
+            document.getElementById("nextBtn").addEventListener("click", () => {
+                if (state.currentQuestionIndex < QUESTIONS.length - 1) {
+                    renderQuestion(state.currentQuestionIndex + 1);
+                }
+            });
+
+            document.getElementById("doubtCheckbox").addEventListener("change", (e) => {
+                const qId = QUESTIONS[state.currentQuestionIndex].id;
+                if (e.target.checked) {
+                    state.doubts[qId] = true;
+                } else {
+                    delete state.doubts[qId];
+                }
+                saveProgressToLocal();
+                renderNavigationGrids();
+            });
+
+            // Mobile Drawer Controls
+            document.getElementById("toggleNavDrawerBtn").addEventListener("click", () => {
+                document.getElementById("mobileNavModal").classList.remove("hidden");
+            });
+            document.getElementById("closeMobileNavBtn").addEventListener("click", () => {
+                document.getElementById("mobileNavModal").classList.add("hidden");
+            });
+
+            // Submit Triggers
+            document.getElementById("finishExamBtnMain").addEventListener("click", promptSubmitConfirmation);
+            document.getElementById("submitExamSidebarBtn").addEventListener("click", promptSubmitConfirmation);
+            document.getElementById("submitExamMobileBtn").addEventListener("click", () => {
+                document.getElementById("mobileNavModal").classList.add("hidden");
+                promptSubmitConfirmation();
+            });
+
+            // Anti-Curang: Deteksi Perpindahan Tab / Keluar Aplikasi
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden && state.isExamActive) {
+                    state.tabViolations++;
+                    saveProgressToLocal();
+                    updateViolationBadge();
+
+                    showModal({
+                        title: "Peringatan Aktivitas Layar!",
+                        message: `Kamu terdeteksi berpindah tab atau meninggalkan layar ujian. Aktivitas ini telah dicatat sistem (<strong>Pelanggaran ke-${state.tabViolations}</strong>). Mohon tetap fokus pada halaman ujian hingga selesai.`,
+                        type: "warning",
+                        showCancel: false,
+                        confirmText: "Saya Mengerti & Lanjutkan Ujian"
+                    });
+                }
+            });
+        }
+
+        function updateViolationBadge() {
+            const badge = document.getElementById("tabViolationBadge");
+            const countEl = document.getElementById("violationCountHeader");
+            if (state.tabViolations > 0) {
+                badge.classList.remove("hidden");
+                countEl.textContent = state.tabViolations;
+            }
+        }
+
+        // =========================================================================
+        // CONFIRMATION & SUBMISSION TO GOOGLE APPS SCRIPT
+        // =========================================================================
+        function promptSubmitConfirmation() {
+            const answeredCount = Object.keys(state.answers).length;
+            const unansweredCount = QUESTIONS.length - answeredCount;
+            const doubtCount = Object.keys(state.doubts).length;
+
+            let summaryHtml = `
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs mb-3">
+                    <div class="flex justify-between"><span>Soal Terjawab:</span><strong class="text-emerald-600">${answeredCount} soal</strong></div>
+                    <div class="flex justify-between"><span>Belum Dijawab:</span><strong class="${unansweredCount > 0 ? 'text-rose-600' : 'text-slate-700'}">${unansweredCount} soal</strong></div>
+                    <div class="flex justify-between"><span>Ditandai Ragu-ragu:</span><strong class="text-amber-600">${doubtCount} soal</strong></div>
+                </div>
+                <p>Apakah kamu yakin ingin mengumpulkan ujian sekarang? Setelah dikumpulkan, jawaban tidak dapat diubah lagi.</p>
+            `;
+
+            showModal({
+                title: "Konfirmasi Kumpulkan Ujian",
+                message: summaryHtml,
+                type: unansweredCount > 0 ? "warning" : "info",
+                confirmText: "Ya, Kumpulkan Ujian",
+                cancelText: "Periksa Kembali",
+                showCancel: true,
+                onConfirm: () => finalizeAndSubmitExam(false)
+            });
+        }
+
+        async function finalizeAndSubmitExam(isAutoSubmit = false) {
+            state.isExamActive = false;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            // Hitung Skor Objektif & Detail Jawaban
+            let correctCount = 0;
+            const detailJawaban = {};
+
+            QUESTIONS.forEach(q => {
+                const userAns = state.answers[q.id] || "-";
+                const isCorrect = userAns === q.answer;
+                if (isCorrect) correctCount++;
+
+                detailJawaban[`No_${q.id}`] = {
+                    jawabanSiswa: userAns,
+                    kunci: q.answer,
+                    status: isCorrect ? "Benar" : "Salah"
+                };
+            });
+
+            // Skala Nilai 0 - 100
+            const finalScore = Math.round((correctCount / QUESTIONS.length) * 100);
+
+            // Hitung Durasi Pengerjaan
+            const totalAllowedSeconds = EXAM_CONFIG.durationMinutes * 60;
+            const elapsedSeconds = Math.max(1, totalAllowedSeconds - state.timeLeftSeconds);
+            const minsSpent = Math.floor(elapsedSeconds / 60);
+            const secsSpent = elapsedSeconds % 60;
+            const durationFormatted = `${minsSpent} menit ${secsSpent} detik`;
+
+            const payload = {
+                timestamp: new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }),
+                namaSiswa: state.currentUser,
+                rombel: state.currentRombel,
+                mataPelajaran: state.currentSubject,
+                skorObjektif: finalScore,
+                jumlahBenar: `${correctCount}/${QUESTIONS.length}`,
+                detailJawaban: JSON.stringify(detailJawaban),
+                jumlahPindahTab: state.tabViolations,
+                durasiPengerjaan: durationFormatted
+            };
+
+            // Tandai sudah selesai di localStorage agar tidak bisa mengulang
+            localStorage.setItem(getSubmittedKey(state.currentUser, state.currentSubject), "true");
+            localStorage.removeItem(getStorageKey(state.currentUser, state.currentSubject));
+            localStorage.removeItem("cbt_alishlah_active_session");
+
+            let syncStatusText = "Terkirim ke Google Spreadsheet";
+            let syncStatusClass = "font-bold text-emerald-600";
+
+            if (GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI") {
+                showLoading("Mengirim jawaban ke server madrasah...");
+                try {
+                    const response = await fetch(GAS_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain;charset=utf-8"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error("Gagal POST ke GAS");
+                } catch (err) {
+                    console.error("Submit error:", err);
+                    syncStatusText = "Tersimpan Lokal (Gagal Koneksi Server)";
+                    syncStatusClass = "font-bold text-amber-600";
+                } finally {
+                    hideLoading();
+                }
+            } else {
+                syncStatusText = "Mode Simulasi (URL GAS belum diatur)";
+                syncStatusClass = "font-bold text-amber-600";
+            }
+
+            // Tampilkan Halaman Hasil
+            document.getElementById("examView").classList.add("hidden");
+            document.getElementById("resultView").classList.remove("hidden");
+
+            document.getElementById("resStudentName").textContent = state.currentUser;
+            document.getElementById("resRombel").textContent = state.currentRombel || "-";
+            document.getElementById("resSubject").textContent = state.currentSubject;
+            document.getElementById("resDuration").textContent = durationFormatted;
+            document.getElementById("resScore").textContent = finalScore;
+            document.getElementById("resCorrectDetail").textContent = `Menjawab benar ${correctCount} dari ${QUESTIONS.length} butir soal`;
+
+            const syncEl = document.getElementById("resSyncStatus");
+            syncEl.textContent = syncStatusText;
+            syncEl.className = syncStatusClass;
+        }
+    </script>
+</body>
+</html>
